@@ -4,7 +4,6 @@ import logging
 
 import aiopulse2
 import voluptuous as vol
-
 from homeassistant import config_entries
 
 from .const import DOMAIN  # pylint:disable=unused-import
@@ -18,7 +17,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Automate Pulse Hub v2."""
 
     VERSION = 1
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_PUSH
 
     async def async_step_user(self, user_input=None):
         """Handle the initial step once we have info from the user."""
