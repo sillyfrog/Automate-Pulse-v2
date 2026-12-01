@@ -29,8 +29,10 @@ class PulseHub:
         self._entered_into_device_registry = False
 
     @property
-    def title(self):
+    def title(self) -> str:
         """Return the title of the hub shown in the integrations list."""
+        if self.api is None:
+            return self.host
         return f"{self.api.name} ({self.api.host})"
 
     @property
@@ -73,10 +75,15 @@ class PulseHub:
 
     async def async_notify_update(self, hub=None):
         """Evaluate entities when hub reports that update has occurred."""
+        api = self.api
+        if api is None:
+            # Update queued just before the hub was reset
+            return
+
         _LOGGER.debug("Hub %s updated", self.title)
 
         # Check we have an ID, if not, wait for further updates
-        if not self.api.id:
+        if not api.id:
             _LOGGER.debug("Hub ID not yet available")
             return
 
@@ -86,14 +93,14 @@ class PulseHub:
             dev_registry = device_registry.async_get(self.hass)
             dev_registry.async_get_or_create(
                 config_entry_id=self.config_entry.entry_id,
-                identifiers={("automate", self.api.id)},
+                identifiers={("automate", api.id)},
                 manufacturer="Automate",
                 model="Pulse V2 Hub",
-                name=f"Pulse V2 Hub ({self.api.host})",
+                name=f"Pulse V2 Hub ({api.host})",
             )
             self._entered_into_device_registry = True
 
-        await update_devices(self.hass, self.config_entry, self.api.rollers)
+        await update_devices(self.hass, self.config_entry, api.rollers)
         self.hass.config_entries.async_update_entry(self.config_entry, title=self.title)
 
         async_dispatcher_send(
@@ -101,7 +108,7 @@ class PulseHub:
         )
 
         for unique_id in list(self.current_rollers):
-            if unique_id not in self.api.rollers:
+            if unique_id not in api.rollers:
                 _LOGGER.debug("Notifying remove of %s", unique_id)
                 self.current_rollers.pop(unique_id)
                 async_dispatcher_send(

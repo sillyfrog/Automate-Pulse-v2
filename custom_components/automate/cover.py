@@ -40,61 +40,32 @@ class AutomateCover(AutomateBase, CoverEntity):
     """Representation of a Automate cover device."""
 
     _attr_device_class = CoverDeviceClass.SHADE
+    # Tilt is not supported by these blinds
+    _attr_current_cover_tilt_position = None
 
-    @property
-    def current_cover_position(self):
-        """Return the current position of the roller blind.
+    @callback
+    def _update_attrs(self) -> None:
+        """Recalculate the cover's position and movement from the roller."""
+        super()._update_attrs()
+        closed_percent = self.roller.closed_percent
 
-        None is unknown, 0 is closed, 100 is fully open.
-        """
-        position = None
-        if self.roller.closed_percent is not None:
-            position = 100 - self.roller.closed_percent
-        return position
+        # None is unknown, 0 is closed, 100 is fully open
+        self._attr_current_cover_position = (
+            None if closed_percent is None else 100 - closed_percent
+        )
+        self._attr_is_closed = closed_percent == 100
+        self._attr_is_opening = self.roller.action == aiopulse2.MovingAction.up
+        self._attr_is_closing = self.roller.action == aiopulse2.MovingAction.down
 
-    @property
-    def current_cover_tilt_position(self):
-        """Return the current tilt of the roller blind.
-
-        None is unknown, 0 is closed, 100 is fully open.
-        """
-        return None
-
-    @property
-    def supported_features(self):
-        """Flag supported features."""
-        supported_features = 0
-        if self.current_cover_position is not None:
-            supported_features |= (
-                CoverEntityFeature.OPEN
-                | CoverEntityFeature.CLOSE
-                | CoverEntityFeature.STOP
-                | CoverEntityFeature.SET_POSITION
-            )
-        if self.current_cover_tilt_position is not None:
-            supported_features |= (
-                CoverEntityFeature.OPEN_TILT
-                | CoverEntityFeature.CLOSE_TILT
-                | CoverEntityFeature.STOP_TILT
-                | CoverEntityFeature.SET_TILT_POSITION
-            )
-
-        return supported_features
-
-    @property
-    def is_opening(self):
-        """Is cover opening/moving up."""
-        return self.roller.action == aiopulse2.MovingAction.up
-
-    @property
-    def is_closing(self):
-        """Is cover closing/moving down."""
-        return self.roller.action == aiopulse2.MovingAction.down
-
-    @property
-    def is_closed(self):
-        """Return if the cover is closed."""
-        return self.roller.closed_percent == 100
+        # Controls are only offered once the position is known
+        self._attr_supported_features = (
+            CoverEntityFeature(0)
+            if closed_percent is None
+            else CoverEntityFeature.OPEN
+            | CoverEntityFeature.CLOSE
+            | CoverEntityFeature.STOP
+            | CoverEntityFeature.SET_POSITION
+        )
 
     async def async_close_cover(self, **kwargs):
         """Close the roller."""

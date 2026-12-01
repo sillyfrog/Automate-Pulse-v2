@@ -45,38 +45,19 @@ class AutomateBattery(AutomateBase, SensorEntity):
     _attr_device_class = SensorDeviceClass.BATTERY
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
+    _unique_id_suffix = "_battery"
+    _name_suffix = " Battery"
 
-    @property
-    def name(self):
-        """Return the name of roller Battery."""
-        if super().name is None:
-            return None
-        return f"{super().name} Battery"
-
-    @property
-    def state(self):
-        """Return the state of the device battery."""
-        return self.roller.battery_percent
-
-    @property
-    def unique_id(self):
-        """Return a unique identifier for this device."""
-        return f"{self.roller.id}_battery"
-
-    @property
-    def extra_state_attributes(self):
-        """Additional information about the battery state."""
-        attrs = super().extra_state_attributes
-        if attrs is None:
-            attrs = {}
-        else:
-            attrs = attrs.copy()
-        attrs[ATTR_VOLTAGE] = self.roller.battery
-        return attrs
+    @callback
+    def _update_attrs(self) -> None:
+        """Recalculate the battery level and voltage from the roller."""
+        super()._update_attrs()
+        self._attr_native_value = self.roller.battery_percent
+        self._attr_extra_state_attributes = {ATTR_VOLTAGE: self.roller.battery}
 
     def include_entity(self) -> bool:
         """Return True if roller has a battery."""
-        return self.roller.has_battery
+        return bool(self.roller.has_battery)
 
 
 class AutomateSignal(AutomateBase, SensorEntity):
@@ -86,20 +67,11 @@ class AutomateSignal(AutomateBase, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS
     _attr_entity_registry_enabled_default = False
+    _unique_id_suffix = "_signal"
+    _name_suffix = " Signal"
 
-    @property
-    def name(self):
-        """Return the name of roller."""
-        if super().name is None:
-            return None
-        return f"{super().name} Signal"
-
-    @property
-    def state(self):
-        """Return the state of the device signal strength."""
-        return self.roller.signal
-
-    @property
-    def unique_id(self):
-        """Return a unique identifier for this device."""
-        return f"{self.roller.id}_signal"
+    @callback
+    def _update_attrs(self) -> None:
+        """Recalculate the signal strength from the roller."""
+        super()._update_attrs()
+        self._attr_native_value = self.roller.signal

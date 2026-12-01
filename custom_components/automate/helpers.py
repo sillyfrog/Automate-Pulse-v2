@@ -18,13 +18,21 @@ def async_add_automate_entities(
     hub = hass.data[DOMAIN][config_entry.entry_id]
     _LOGGER.debug("Looking for new %s on: %s", entity_class.__name__, hub.host)
 
-    api = hub.api.rollers
+    if hub.api is None:
+        return
+
+    # The hub's device is registered before entities are added, so blinds can
+    # link to it
+    hub_device = get_dev_reg(hass).async_get_device_by_identifier(
+        (DOMAIN, hub.api.id), config_entry.entry_id
+    )
+    hub_device_id = hub_device.id if hub_device is not None else None
 
     new_items = []
-    for unique_id, roller in api.items():
+    for unique_id, roller in hub.api.rollers.items():
         if unique_id not in current:
             _LOGGER.debug("New %s %s", entity_class.__name__, unique_id)
-            new_item = entity_class(roller)
+            new_item = entity_class(roller, config_entry, hub_device_id)
             current.add(unique_id)
             if new_item.include_entity():
                 new_items.append(new_item)
