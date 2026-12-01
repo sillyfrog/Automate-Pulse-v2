@@ -1,6 +1,7 @@
 {
   "name": "Rollease Acmeda Automate Pulse Hub v2",
   "render_readme": true,
+  "homeassistant": "2026.11.3",
   "iot_class": [
     "Local Polling",
     "Local Push"

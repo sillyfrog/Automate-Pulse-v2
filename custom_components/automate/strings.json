@@ -15,5 +15,17 @@
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "ignore_hub_status": "Ignore Hub Status"
+        },
+        "data_description": {
+          "ignore_hub_status": "Always show blinds as available, even when the hub reports them as offline, and send commands to them anyway."
+        }
+      }
+    }
   }
 }

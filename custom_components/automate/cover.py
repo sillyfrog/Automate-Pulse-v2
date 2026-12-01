@@ -82,17 +82,6 @@ class AutomateCover(AutomateBase, CoverEntity):
         return supported_features
 
     @property
-    def device_info(self):
-        """Return the device info."""
-        attrs = super().device_info
-        attrs["manufacturer"] = "Automate"
-        attrs["model"] = self.roller.devicetype
-        attrs["sw_version"] = self.roller.version
-        attrs["via_device"] = (DOMAIN, self.roller.hub.id)
-        attrs["name"] = self.name
-        return attrs
-
-    @property
     def is_opening(self):
         """Is cover opening/moving up."""
         return self.roller.action == aiopulse2.MovingAction.up
